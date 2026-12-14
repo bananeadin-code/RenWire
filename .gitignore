@@ -35,3 +35,5 @@ extracted/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+infra/backend.hcl
