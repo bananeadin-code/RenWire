@@ -1,0 +1,5 @@
+bucket       = "renwire-tfstate-ACCOUNT_ID"
+region       = "us-east-1"
+encrypt      = true
+kms_key_id   = "arn:aws:kms:us-east-1:ACCOUNT_ID:key/KEY_ID"
+use_lockfile = true
