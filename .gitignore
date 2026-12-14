@@ -37,3 +37,4 @@ extracted/
 .DS_Store
 
 infra/backend.hcl
+infra/persistent/terraform.tvars
