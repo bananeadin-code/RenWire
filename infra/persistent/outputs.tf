@@ -17,3 +17,11 @@ output "gha_plan_role_arn" {
 output "gha_apply_role_arn" {
   value = aws_iam_role.gha_apply.arn
 }
+
+output "renwire_zone_id" {
+  value = aws_route53_zone.renwire.zone_id
+}
+
+output "renwire_name_servers" {
+  value = aws_route53_zone.renwire.name_servers
+}

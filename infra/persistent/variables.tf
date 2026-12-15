@@ -38,3 +38,13 @@ variable "github_owner_id" {
 variable "github_repo_id" {
   type = string
 }
+
+variable "parent_domain" {
+  type    = string
+  default = "2fivefive.com"
+}
+
+variable "subdomain" {
+  type    = string
+  default = "renwire"
+}
