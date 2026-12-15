@@ -1,7 +1,6 @@
 locals {
-  github_repository = "${var.github_owner}/${var.github_repo}"
   github_repository_immutable = "${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
-  state_bucket_name = "${var.project}-tfstate-${local.account_id}"
+  state_bucket_name           = "${var.project}-tfstate-${local.account_id}"
 }
 
 data "aws_kms_alias" "state" {
@@ -30,10 +29,7 @@ data "aws_iam_policy_document" "gha_plan_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${local.github_repository}:pull_request",
-        "repo:${local.github_repository_immutable}:pull_request",
-      ]
+      values   = ["repo:${local.github_repository_immutable}:pull_request"]
     }
   }
 }
@@ -56,10 +52,7 @@ data "aws_iam_policy_document" "gha_apply_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "repo:${local.github_repository}:environment:production",
-        "repo:${local.github_repository_immutable}:environment:production",
-      ]
+      values   = ["repo:${local.github_repository_immutable}:environment:production"]
     }
   }
 }
