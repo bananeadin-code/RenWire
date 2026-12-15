@@ -18,6 +18,8 @@ RenWire is a passive analysis tool. Only use it on networks you own or have expl
 
 The project is built in ten phases: foundations, a local walking skeleton, the first AWS deployment, the network engine, detection intelligence, cloud NDR and lab, file carving, DevSecOps hardening, operations, and finally the v1.0 release.
 
+Phase 0 is complete.
+
 ## License
 
 Apache-2.0. See the LICENSE file for details.
