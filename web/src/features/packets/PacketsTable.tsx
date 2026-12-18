@@ -16,7 +16,7 @@ const COLUMNS: Column[] = [
   { label: "seq", render: (p) => p.seq },
   { label: "len", render: (p) => p.len },
   { label: "caplen", render: (p) => p.caplen },
-  { label: "head", className: "text-muted", render: (p) => formatHead(p.head, p.linktype) },
+  { label: "head", className: "text-subtle", render: (p) => formatHead(p.head, p.linktype) },
 ];
 
 const CELL = "whitespace-nowrap px-3 py-2 first:pl-6 last:pr-6";
@@ -25,7 +25,7 @@ export function PacketsTable() {
   const { data, isPending, isError } = usePackets();
 
   if (isPending) {
-    return <p className="px-6 py-4 text-sm text-muted">Cargando paquetes</p>;
+    return <p className="px-6 py-4 text-sm text-subtle">Cargando paquetes</p>;
   }
 
   if (isError) {
@@ -34,7 +34,7 @@ export function PacketsTable() {
 
   if (data.packets.length === 0) {
     return (
-      <p className="px-6 py-4 text-sm text-muted">
+      <p className="px-6 py-4 text-sm text-subtle">
         Todavía no hay paquetes. Envía eventos desde el sensor para verlos aquí.
       </p>
     );
@@ -44,7 +44,7 @@ export function PacketsTable() {
     <div className="overflow-x-auto">
       <table className="w-full border-collapse font-mono text-xs">
         <thead>
-          <tr className="border-b border-line text-left text-muted">
+          <tr className="border-b border-line text-left text-subtle">
             {COLUMNS.map((column) => (
               <th key={column.label} className={`${CELL} font-normal`}>
                 {column.label}
