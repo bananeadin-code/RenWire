@@ -20,7 +20,7 @@ export function AppShell({ connected, children }: AppShellProps) {
           <button
             type="button"
             onClick={toggle}
-            className="text-muted hover:text-fg focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
+            className="text-muted hover:text-fg focus-visible:outline focus-visible:outline-1 focus-visible:outline-focus"
           >
             {theme === "dark" ? "Tema claro" : "Tema oscuro"}
           </button>
