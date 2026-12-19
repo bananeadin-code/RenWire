@@ -1,0 +1,48 @@
+name: renwire
+
+services:
+  brain:
+    build: ./brain
+    image: renwire-brain:local
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:7070:7070"
+    networks: [backend]
+
+  web:
+    build: ./web
+    image: renwire-web:local
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - brain
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+  sensor:
+    build: ./sensor
+    image: renwire-sensor:local
+    profiles: [pcap]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - brain
+    volumes:
+      - ./testdata/pcaps:/pcaps:ro
+    command: ["--read", "/pcaps/http-example.pcap", "--brain", "brain:7070"]
+    networks: [backend]
+
+networks:
+  backend: {}
