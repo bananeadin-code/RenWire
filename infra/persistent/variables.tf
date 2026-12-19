@@ -48,3 +48,8 @@ variable "subdomain" {
   type    = string
   default = "renwire"
 }
+
+variable "project_budget_limit_usd" {
+  type    = number
+  default = 5
+}
