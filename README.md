@@ -10,6 +10,8 @@ RenWire is made of four components. The sensor, written in Rust, handles capture
 
 The sensor and the brain run as separate processes connected by an event contract in NDJSON format.
 
+The cloud architecture, its layers and its security controls are described in docs/architecture.md.
+
 ## Legal notice
 
 RenWire is a passive analysis tool. Only use it on networks you own or have explicit written authorization to monitor.
