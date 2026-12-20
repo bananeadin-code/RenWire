@@ -2,14 +2,14 @@ import { AppShell } from "@/components/AppShell";
 import { Section } from "@/components/Section";
 import { PacketsTable } from "@/features/packets/PacketsTable";
 import { StatsBar } from "@/features/stats/StatsBar";
-import { useStats } from "@/features/stats/useStats";
+import { useBrainStatus } from "@/features/stats/useBrainStatus";
 import { config } from "@/config";
 
 export function App() {
-  const { isError } = useStats();
+  const status = useBrainStatus();
 
   return (
-    <AppShell connected={!isError}>
+    <AppShell status={status}>
       <StatsBar />
       <Section
         title="Paquetes recientes"

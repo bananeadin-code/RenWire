@@ -1,12 +1,19 @@
 import type { ReactNode } from "react";
+import type { BrainStatus } from "@/features/stats/brainStatus";
 import { useTheme } from "@/features/theme/useTheme";
 
 interface AppShellProps {
-  connected: boolean;
+  status: BrainStatus;
   children: ReactNode;
 }
 
-export function AppShell({ connected, children }: AppShellProps) {
+const STATUS_LABEL: Record<BrainStatus, string> = {
+  connecting: "Conectando con el brain",
+  connected: "Brain conectado",
+  disconnected: "Brain sin conexión",
+};
+
+export function AppShell({ status, children }: AppShellProps) {
   const { theme, toggle } = useTheme();
 
   return (
@@ -14,8 +21,8 @@ export function AppShell({ connected, children }: AppShellProps) {
       <header className="flex items-center justify-between border-b border-line px-6 py-4">
         <span className="text-base font-medium tracking-tight">RenWire</span>
         <div className="flex items-center gap-8 text-xs">
-          <span className={connected ? "text-muted" : "text-critical"}>
-            {connected ? "Brain conectado" : "Brain sin conexión"}
+          <span className={status === "disconnected" ? "text-critical" : "text-muted"}>
+            {STATUS_LABEL[status]}
           </span>
           <button
             type="button"
