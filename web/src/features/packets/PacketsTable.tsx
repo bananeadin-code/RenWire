@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PacketRecord } from "@/lib/api/types";
 import { formatHead, formatTime } from "@/lib/format";
 import { usePackets } from "./usePackets";
+import { deriveBrainStatus } from "../stats/brainStatus";
 
 interface Column {
   label: string;
@@ -22,14 +23,15 @@ const COLUMNS: Column[] = [
 const CELL = "whitespace-nowrap px-3 py-2 first:pl-6 last:pr-6";
 
 export function PacketsTable() {
-  const { data, isPending, isError } = usePackets();
+  const { data, dataUpdatedAt, errorUpdatedAt } = usePackets();
+  const status = deriveBrainStatus(dataUpdatedAt, errorUpdatedAt);
 
-  if (isPending) {
-    return <p className="px-6 py-4 text-sm text-subtle">Cargando paquetes</p>;
+  if (status === "disconnected") {
+    return <p className="px-6 py-4 text-sm text-critical">No se pudo conectar con el brain.</p>;
   }
 
-  if (isError) {
-    return <p className="px-6 py-4 text-sm text-critical">No se pudo conectar con el brain.</p>;
+  if (status === "connecting" || data === undefined) {
+    return <p className="px-6 py-4 text-sm text-muted">Cargando paquetes</p>;
   }
 
   if (data.packets.length === 0) {
