@@ -25,3 +25,19 @@ output "renwire_zone_id" {
 output "renwire_name_servers" {
   value = aws_route53_zone.renwire.name_servers
 }
+
+output "renwire_url" {
+  value = "https://${local.domain}"
+}
+
+output "web_bucket_name" {
+  value = aws_s3_bucket.web.bucket
+}
+
+output "cloudfront_distribution_id" {
+  value = aws_cloudfront_distribution.web.id
+}
+
+output "ecr_repository_urls" {
+  value = { for name, repository in aws_ecr_repository.this : name => repository.repository_url }
+}
