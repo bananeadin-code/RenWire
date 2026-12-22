@@ -14,7 +14,8 @@ variable "budget_limit_usd" {
 }
 
 variable "budget_alert_email" {
-  type = string
+  type      = string
+  sensitive = true
 }
 
 variable "cloudtrail_retention_days" {
