@@ -1,0 +1,66 @@
+name: publish-images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "brain/**"
+      - "sensor/**"
+      - ".github/workflows/publish-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-images
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish ${{ matrix.component }}
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [brain, sensor]
+    env:
+      COMPONENT: ${{ matrix.component }}
+      IMAGE_TAG: ${{ github.sha }}
+      TRIVY_IMAGE: aquasec/trivy:0.77.0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_PUBLISH_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Resolve image name
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: echo "IMAGE=$REGISTRY/renwire/$COMPONENT:$IMAGE_TAG" >> "$GITHUB_ENV"
+
+      - name: Build image
+        run: docker build --platform linux/arm64 --tag "$IMAGE" "./$COMPONENT"
+
+      - name: Scan image
+        run: |
+          docker run --rm \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            "$TRIVY_IMAGE" image \
+            --exit-code 1 \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed \
+            --no-progress \
+            "$IMAGE"
+
+      - name: Push image
+        run: docker push "$IMAGE"

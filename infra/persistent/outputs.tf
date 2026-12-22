@@ -41,3 +41,7 @@ output "cloudfront_distribution_id" {
 output "ecr_repository_urls" {
   value = { for name, repository in aws_ecr_repository.this : name => repository.repository_url }
 }
+
+output "gha_publish_role_arn" {
+  value = aws_iam_role.gha_publish.arn
+}
