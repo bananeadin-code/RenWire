@@ -106,7 +106,7 @@ jobs:
       - run: terraform fmt -check -recursive
       - name: Validate stacks
         run: |
-          for stack in bootstrap persistent; do
+          for stack in bootstrap persistent ephemeral; do
             terraform -chdir="$stack" init -backend=false -input=false
             terraform -chdir="$stack" validate
           done
