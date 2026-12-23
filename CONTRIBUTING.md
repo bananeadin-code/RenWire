@@ -31,3 +31,9 @@ For changes in the sensor, run cargo fmt, cargo clippy with warnings treated as 
 ## Reviews
 
 Pull requests that change the sensor are reviewed by the other Rust contributor before merging, even when the review cannot be enforced by repository rules.
+
+## Infrastructure changes
+
+Changes to infra/persistent are planned on pull requests and applied from main through the terraform workflow after manual approval. Nobody applies the persistent stack from a local terminal. The bootstrap stack manages the state bucket itself and is the only stack applied manually.
+
+While the ephemeral layer is under construction, it may be applied from a local terminal to test it, and it must be destroyed in the same session. Once the demo-up and demo-down workflows exist, the ephemeral layer is managed only through them.
