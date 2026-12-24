@@ -165,6 +165,13 @@ data "aws_iam_policy_document" "gha_publish" {
     actions   = ["cloudfront:CreateInvalidation"]
     resources = [aws_cloudfront_distribution.web.arn]
   }
+
+  statement {
+    sid       = "RecordBrainRelease"
+    actions   = ["ssm:PutParameter"]
+    resources = [aws_ssm_parameter.brain_image_tag.arn]
+  }
+
 }
 
 resource "aws_iam_role_policy" "gha_publish" {

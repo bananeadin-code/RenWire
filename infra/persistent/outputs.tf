@@ -45,3 +45,7 @@ output "ecr_repository_urls" {
 output "gha_publish_role_arn" {
   value = aws_iam_role.gha_publish.arn
 }
+
+output "brain_image_tag_parameter" {
+  value = aws_ssm_parameter.brain_image_tag.name
+}
