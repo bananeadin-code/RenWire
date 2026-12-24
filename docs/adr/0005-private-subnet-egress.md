@@ -19,7 +19,8 @@ Option 2. A single NAT instance in one availability zone provides outbound acces
 
 ## Consequences
 
-- Outbound access costs about one cent per hour, roughly ten times less than a NAT Gateway and six times less than the set of interface endpoints.
+- Outbound access costs about one and a half cents per hour, roughly ten times less than a NAT Gateway and six times less than the set of interface endpoints.
 - The NAT instance is a single point of failure and must be patched by the project. This is accepted for a lab environment that is destroyed every night.
 - Traffic to ECR, Systems Manager and CloudWatch APIs leaves the VPC through the NAT instance. Interface endpoints remain the preferred option for production, where traffic should not leave the AWS network.
 - The NAT instance accepts traffic only from the private subnets and has no inbound access from the internet.
+- A t4g.nano was the first choice, but its 512 MiB of memory is not enough for the package manager to process the Amazon Linux repository metadata at boot, and the kernel killed the installation. A t4g.micro with 1 GiB is used instead, for about half a cent more per hour.
