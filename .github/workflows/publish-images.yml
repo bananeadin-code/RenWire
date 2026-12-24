@@ -64,3 +64,7 @@ jobs:
 
       - name: Push image
         run: docker push "$IMAGE"
+
+      - name: Record brain release
+        if: matrix.component == 'brain'
+        run: aws ssm put-parameter --name "/renwire/brain/image-tag" --value "$IMAGE_TAG" --type String --overwrite
