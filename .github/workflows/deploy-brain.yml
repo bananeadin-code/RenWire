@@ -1,0 +1,83 @@
+name: deploy-brain
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ephemeral
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: roll out the published brain release
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ASG_NAME: renwire-brain
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Check that the demo is up
+        run: |
+          count="$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names "$ASG_NAME" --query 'length(AutoScalingGroups)' --output text)"
+          if [ "$count" != "1" ]; then
+            echo "::error::The ephemeral layer is down. Run demo-up first."
+            exit 1
+          fi
+
+      - name: Show the release to deploy
+        run: |
+          tag="$(aws ssm get-parameter --name /renwire/brain/image-tag --query Parameter.Value --output text)"
+          echo "Deploying brain release $tag"
+
+      - name: Start instance refresh
+        run: |
+          refresh_id="$(aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name "$ASG_NAME" \
+            --preferences '{"MinHealthyPercentage":0}' \
+            --query InstanceRefreshId --output text)"
+          echo "REFRESH_ID=$refresh_id" >> "$GITHUB_ENV"
+
+      - name: Wait for the instance refresh
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(aws autoscaling describe-instance-refreshes \
+              --auto-scaling-group-name "$ASG_NAME" \
+              --instance-refresh-ids "$REFRESH_ID" \
+              --query 'InstanceRefreshes[0].Status' --output text)"
+            echo "Instance refresh status: $status"
+            case "$status" in
+              Successful)
+                exit 0
+                ;;
+              Failed|Cancelled|RollbackFailed|RollbackSuccessful)
+                echo "::error::The instance refresh ended with status $status."
+                exit 1
+                ;;
+            esac
+            sleep 20
+          done
+          echo "::error::The instance refresh did not finish in time."
+          exit 1
+
+      - name: Smoke test through CloudFront
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 10 https://renwire.2fivefive.com/api/health; then
+              echo
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The brain did not answer through CloudFront after the deployment."
+          exit 1
