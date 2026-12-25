@@ -37,3 +37,5 @@ Pull requests that change the sensor are reviewed by the other Rust contributor 
 Changes to infra/persistent are planned on pull requests and applied from main through the terraform workflow after manual approval. Nobody applies the persistent stack from a local terminal. The bootstrap stack manages the state bucket itself and is the only stack applied manually.
 
 While the ephemeral layer is under construction, it may be applied from a local terminal to test it, and it must be destroyed in the same session. Once the demo-up and demo-down workflows exist, the ephemeral layer is managed only through them.
+
+The ephemeral layer is managed only through workflows, each of which requires manual approval. The demo-up workflow creates it and checks that the brain answers through CloudFront, the demo-down workflow destroys it and checks that nothing is left, and the deploy-brain workflow replaces the brain instance so that it runs the latest published release. Nobody applies or destroys the ephemeral layer from a local terminal.
