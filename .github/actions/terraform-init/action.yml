@@ -1,0 +1,35 @@
+name: terraform-init
+description: Install Terraform and initialize a stack with the remote S3 backend
+
+inputs:
+  working-directory:
+    description: Folder of the Terraform stack
+    required: true
+  state-bucket:
+    description: Name of the Terraform state bucket
+    required: true
+  state-kms-key:
+    description: ARN of the KMS key that encrypts the state
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: "1.17.3"
+        terraform_wrapper: false
+
+    - name: Terraform init
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        STATE_BUCKET: ${{ inputs.state-bucket }}
+        STATE_KMS_KEY: ${{ inputs.state-kms-key }}
+      run: |
+        terraform init -input=false \
+          -backend-config="bucket=$STATE_BUCKET" \
+          -backend-config="kms_key_id=$STATE_KMS_KEY" \
+          -backend-config="region=us-east-1" \
+          -backend-config="encrypt=true" \
+          -backend-config="use_lockfile=true"

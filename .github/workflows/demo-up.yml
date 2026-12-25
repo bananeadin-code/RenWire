@@ -1,0 +1,62 @@
+name: demo-up
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ephemeral
+  cancel-in-progress: false
+
+jobs:
+  up:
+    name: create ephemeral layer
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/ephemeral
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - uses: ./.github/actions/terraform-init
+        with:
+          working-directory: infra/ephemeral
+          state-bucket: ${{ secrets.TF_STATE_BUCKET }}
+          state-kms-key: ${{ secrets.TF_STATE_KMS_KEY_ARN }}
+
+      - name: Plan
+        run: terraform plan -no-color -out=tfplan
+
+      - name: Apply
+        run: terraform apply -no-color tfplan
+
+      - name: Smoke test through CloudFront
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 10 https://renwire.2fivefive.com/api/health; then
+              echo
+              echo "The brain answers through CloudFront."
+              exit 0
+            fi
+            echo "Attempt $attempt failed, retrying in 10 seconds."
+            sleep 10
+          done
+          echo "::error::The brain did not answer through CloudFront in time."
+          exit 1

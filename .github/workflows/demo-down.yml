@@ -1,0 +1,55 @@
+name: demo-down
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ephemeral
+  cancel-in-progress: false
+
+jobs:
+  down:
+    name: destroy ephemeral layer
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/ephemeral
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - uses: ./.github/actions/terraform-init
+        with:
+          working-directory: infra/ephemeral
+          state-bucket: ${{ secrets.TF_STATE_BUCKET }}
+          state-kms-key: ${{ secrets.TF_STATE_KMS_KEY_ARN }}
+
+      - name: Destroy
+        run: terraform destroy -no-color -auto-approve
+
+      - name: Verify nothing is left
+        run: |
+          remaining="$(terraform state list)"
+          if [ -n "$remaining" ]; then
+            echo "::error::Resources are still in the state after destroy:"
+            echo "$remaining"
+            exit 1
+          fi
+          echo "The ephemeral layer is fully destroyed."
